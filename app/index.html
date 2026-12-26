@@ -1,33 +1,271 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Where is my return: one pickup-to-refund tracker with a dated promise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    /* Design: the master template (automation/components/templates/design), Astryx core tokens.
+       noon's own web font could not be checked offline; the app's type is a round geometric sans, so Figtree
+       (the master's default) stays, at 400/500/700 with bold headings. Accent: noon's blue "Add to cart" button.
+       noon yellow appears only in the phone's app bar, behind the logo. Light by default. */
+    :root {
+      --font: "Figtree", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --bg: #f1f4f7; --surface: #fff; --surface-2: #e9eef2; --line: rgba(5, 54, 89, .1); --line-strong: #ccd3db;
+      --text: #0a1317; --text-2: #445564; --text-3: #5f6f7d;
+      --accent: #3866df; --accent-ink: #fff; --accent-soft: #e6ecfb;
+      --pos: #0d7a24; --pos-soft: #dff2e3; --warn: #753f07; --warn-soft: #fbf0d0; --neg: #b3112e; --neg-soft: #fde7ea;
+      --today: #a4b0bc; --gain: #0d8626; --track: #e1e6eb; --focus: #0064e0;
+      --stage: #0a1317; --on-stage: #fff; --on-stage-2: rgba(255, 255, 255, .64); --stage-line: rgba(255, 255, 255, .14); --stage-accent: #9db7ff;
+      --shadow-low: 0 1px 1px rgba(0, 0, 0, .1), 0 2px 8px rgba(0, 0, 0, .1);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .1), 0 2px 12px rgba(0, 0, 0, .1);
+      --shadow-device: 0 12px 24px rgba(0, 0, 0, .2), 0 40px 80px rgba(0, 0, 0, .35);
+      --r-inner: 8px; --r-el: 12px; --r-con: 16px;
+      --panel: var(--surface);
+    }
+    [data-theme="dark"] {
+      --bg: #111112; --surface: #1f1f22; --surface-2: #28292c; --line: rgba(242, 244, 246, .1); --line-strong: #494d53;
+      --text: #dfe2e5; --text-2: #b0b5bb; --text-3: #8f959d;
+      --accent: #6b8ff0; --accent-ink: #0a1317; --accent-soft: #1c2440;
+      --pos: #5cc08f; --pos-soft: #16291e; --warn: #f2c00b; --warn-soft: #2e2711; --neg: #ff8a93; --neg-soft: #3a1d20;
+      --today: #6f747c; --gain: #3fae6a; --track: #2c2e33; --focus: #3e9efb;
+      --stage: #000; --shadow-low: 0 1px 1px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .2);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .2), 0 2px 12px rgba(0, 0, 0, .2);
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--font); letter-spacing: -.005em; }
+    button, select, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .num, td.n { font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+    .topbar h1 { font-size: 17px; line-height: 24px; font-weight: 700; margin: 0; }
+    .topbar .sub { color: var(--text-2); font-size: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .topbar .actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+    .btn:hover { background: var(--surface-2); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+    .btn-accent:hover { background: var(--accent); filter: brightness(1.06); }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-size: 13px; }
+
+    .switch { position: relative; width: 32px; height: 18px; border-radius: 9px; border: 0; padding: 0; background: var(--track); cursor: pointer; flex: none; }
+    .switch .knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .175s cubic-bezier(.24, 1, .4, 1); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] .knob { transform: translateX(14px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+
+    /* The stage: the one dark band */
+    .stage { background: var(--stage); color: var(--on-stage); }
+    .stage .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 660px); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 4px 12px; border: 1px solid var(--stage-line); border-radius: 99px; font-size: 12px; color: var(--on-stage-2); }
+    .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-accent); }
+    .headline { font-size: 42px; line-height: 50px; font-weight: 700; letter-spacing: -.025em; margin: 0 0 24px; max-width: 580px; }
+    .stat { display: flex; align-items: center; gap: 14px; margin: 0; }
+    .stat b { font-size: 42px; line-height: 52px; font-weight: 700; letter-spacing: -.02em; color: var(--stage-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat span { font-size: 14px; color: var(--on-stage); font-weight: 500; }
+    .stat small { display: block; font-size: 12px; color: var(--on-stage-2); font-weight: 400; }
+
+    .story { background: var(--surface); color: var(--text); border-radius: var(--r-con); box-shadow: var(--shadow-med); padding: 20px 24px; display: grid; gap: 16px; }
+    .flow-row { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: start; }
+    .flow-row + .flow-row { border-top: 1px solid var(--line); padding-top: 16px; }
+    .flow-label { font-size: 12px; font-weight: 700; color: var(--text-2); padding-top: 4px; }
+    .flow-label.fix { color: var(--pos); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 12px; }
+    .flow li { position: relative; padding: 30px 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; flex: 1 1 0; min-width: 88px; max-width: 150px; }
+    .flow li::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); z-index: 1; box-sizing: border-box; }
+    .flow li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+    .flow li:last-child::after { display: none; }
+    .flow li.bad { color: var(--neg); } .flow li.bad::before { border-color: var(--neg); background: var(--neg-soft); }
+    .flow li.bad::after { background: var(--neg); opacity: .5; }
+    .flow li.new { font-weight: 700; } .flow li.new::before { background: var(--text); border-color: var(--text); }
+    .flow li.good { color: var(--pos); font-weight: 700; } .flow li.good::before { background: var(--pos); border-color: var(--pos); }
+    .flow-note { margin: 0 0 0 64px; font-size: 12px; color: var(--text-2); }
+
+    .switchbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 32px 0 24px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; }
+    .viewswitch .side { color: var(--text-2); cursor: pointer; }
+    .viewswitch .side.on { color: var(--text); font-weight: 700; }
+    .live { margin: 0; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+    .live b { color: var(--text); font-weight: 500; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gain); box-shadow: 0 0 0 4px var(--pos-soft); }
+
+    /* Customer view: the phone first, the controls beside it */
+    .cust { display: grid; grid-template-columns: 376px minmax(0, 440px); gap: 56px; align-items: start; padding-bottom: 56px; }
+    .cust .phone { order: -1; box-shadow: var(--shadow-device); }
+    .scenario { padding-top: 8px; display: grid; gap: 16px; }
+    .lbl { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 700; }
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+    .seg input, .opts input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 7px; color: var(--text-2); }
+    .seg input:checked + label { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .05); }
+    .seg input:focus-visible + label, .opts input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+    .opts { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); overflow: hidden; }
+    .opts label { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .opts label:last-of-type { border-bottom: 0; }
+    .opts label small { color: var(--text-2); font-size: 12px; }
+    .opts label i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+    .opts input:checked + label { background: var(--accent-soft); font-weight: 600; }
+    .opts input:checked + label i { background: var(--accent); }
+    .facts { display: grid; grid-template-columns: 110px 1fr; margin: 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); padding: 4px 16px; }
+    .facts dt, .facts dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 0; }
+    .facts dt { color: var(--text-2); font-size: 12px; }
+    .howto { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); box-shadow: var(--shadow-low); padding: 14px 16px 14px 64px; font-size: 15px; font-weight: 500; position: relative; min-height: 64px; }
+    .howto::before { content: ""; position: absolute; left: 16px; top: 14px; width: 36px; height: 36px; border-radius: 9px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2' width='14' height='20' rx='2'/%3E%3Cpath d='M12 18h.01'/%3E%3C/svg%3E") center no-repeat; }
+    .howto b { display: block; font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+
+    /* Phone: always noon's light app look */
+    .phone { --p-bg: #f3f4f8; --p-card: #fff; --p-text: #1d1d1f; --p-text2: #62636b; --p-line: #e6e7ec; --p-blue: #3866df; --p-blue-bg: #e9eefc; --p-yellow: #feee00;
+      --p-red: #c4162a; --p-red-bg: #fdecee; --p-green: #17803a; --p-green-bg: #e6f4ea; --p-amber: #8a5a00; --p-amber-bg: #fdf3df;
+      position: relative; width: 360px; height: 720px; border: 8px solid #0d0d0f; border-radius: 36px; background: var(--p-bg); color: var(--p-text); overflow: hidden; display: flex; flex-direction: column; }
+    .ph-status { display: flex; justify-content: space-between; padding: 8px 20px 4px; font-size: 12px; font-weight: 700; background: var(--p-yellow); }
+    .ph-bar { display: flex; align-items: center; gap: 10px; padding: 6px 14px 10px; background: var(--p-yellow); }
+    .app-logo { height: 26px; width: auto; display: block; }
+    .ph-title { font-size: 14px; font-weight: 700; }
+    .ph-bar .linkbtn { margin-left: auto; color: #3b3b3b; font-size: 12px; }
+    .screen { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ph-nav { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--p-line); padding: 8px 0 10px; font-size: 11px; color: var(--p-text2); text-align: center; }
+    .ph-nav .on { color: var(--p-text); font-weight: 700; }
+    .card { background: var(--p-card); border-radius: 12px; padding: 12px 14px; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 6px; }
+    .pill.red { background: var(--p-red-bg); color: var(--p-red); }
+    .pill.green { background: var(--p-green-bg); color: var(--p-green); }
+    .pill.amber { background: var(--p-amber-bg); color: var(--p-amber); }
+    .pill.blue { background: var(--p-blue-bg); color: var(--p-blue); }
+    .pill.grey { background: #eeeef2; color: var(--p-text2); }
+    .big { font-size: 17px; line-height: 22px; font-weight: 700; margin: 6px 0 2px; }
+    .muted { color: var(--p-text2); font-size: 12px; line-height: 16px; }
+    .promise { display: grid; gap: 2px; border-top: 1px solid var(--p-line); margin-top: 10px; padding-top: 10px; }
+    .promise b { font-size: 15px; }
+    .item { display: flex; gap: 10px; align-items: center; }
+    .thumb { width: 40px; height: 40px; border-radius: 8px; background: #eef0f4; display: grid; place-items: center; color: var(--p-text2); flex: none; }
+    .notice { border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 18px; }
+    .notice.amber { background: var(--p-amber-bg); color: #5a3b00; }
+    .notice.red { background: var(--p-red-bg); color: #7a0d1b; }
+    .notice.green { background: var(--p-green-bg); color: #0f5328; }
+    .notice b { display: block; }
+    .steps { list-style: none; margin: 0; padding: 0; }
+    .steps li { position: relative; padding: 0 0 14px 26px; font-size: 13px; line-height: 18px; }
+    .steps li::before { content: ""; position: absolute; left: 0; top: 2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c9cbd3; background: #fff; box-sizing: border-box; }
+    .steps li::after { content: ""; position: absolute; left: 6px; top: 18px; bottom: 0; width: 2px; background: #e1e2e8; }
+    .steps li:last-child { padding-bottom: 0; } .steps li:last-child::after { display: none; }
+    .steps li.done::before { background: var(--p-green); border-color: var(--p-green); }
+    .steps li.done::after { background: var(--p-green); }
+    .steps li.now::before { border-color: var(--p-blue); box-shadow: 0 0 0 3px var(--p-blue-bg); }
+    .steps li.late::before { border-color: var(--p-red); background: var(--p-red-bg); }
+    .steps li b { font-weight: 600; } .steps li span { display: block; color: var(--p-text2); font-size: 12px; }
+    .cta { width: 100%; border: 0; border-radius: 10px; background: var(--p-blue); color: #fff; font-weight: 700; font-size: 15px; padding: 12px 16px; cursor: pointer; }
+    .cta.ghost { background: #fff; color: var(--p-blue); border: 1px solid #c9d4f6; }
+    .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(56, 102, 223, 0); } 50% { box-shadow: 0 0 0 4px rgba(56, 102, 223, .3); } }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 2px solid var(--p-blue); } .switch .knob { transition: none; } }
+    .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); display: flex; align-items: flex-end; }
+    .sheet { width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: 8px 16px 16px; display: grid; gap: 10px; }
+    .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #d9d9df; margin: 0 auto 4px; }
+    .sheet h3 { margin: 0; font-size: 16px; }
+    .slot { text-align: left; background: #fff; border: 1px solid var(--p-line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--p-text); }
+    .slot:hover { border-color: var(--p-blue); }
+    .slot span { color: var(--p-text2); font-size: 12px; }
+    .txtbtn { background: none; border: 0; color: var(--p-blue); font-weight: 700; font-size: 13px; padding: 8px; cursor: pointer; }
+    .lines { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 12px; line-height: 16px; background: var(--p-bg); border-radius: 8px; padding: 10px 12px; }
+    .lines dt { color: var(--p-text2); } .lines dd { margin: 0; }
+    .policy { font-size: 12px; line-height: 17px; color: #3a3b40; }
+    .blank { position: absolute; inset: 0; background: #e9e9ec; }
+    .blank button { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: #fff; cursor: pointer; display: grid; place-items: center; }
+    .rows { background: #fff; border-radius: 12px; }
+    .rows div { display: flex; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--p-line); font-size: 13px; }
+    .rows div:last-child { border-bottom: 0; }
+    .rows span { color: var(--p-text2); }
+
+    /* Team view */
+    .team { padding-bottom: 56px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px;
+      grid-template-areas: "rule two" "rule seg" "rule queue" "rule verify"; align-items: start; }
+    .team > *, .two > * { min-width: 0; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-con); padding: 0 20px 20px; }
+    #rule { grid-area: rule; position: sticky; top: 16px; }
+    .team > .two { grid-area: two; } #segp { grid-area: seg; } #queuep { grid-area: queue; } #verifyp { grid-area: verify; }
+    .two > .panel { height: 100%; }
+    .panel-h { display: flex; align-items: baseline; gap: 12px; padding: 16px 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .panel-h h2 { font-size: 17px; line-height: 24px; font-weight: 700; margin: 0; }
+    .panel-h .meta { color: var(--text-2); font-size: 12px; }
+    .panel-b { padding: 16px 0 0; }
+    fieldset { border: 0; margin: 0; padding: 0; }
+    legend { font-size: 12px; color: var(--text-2); margin-bottom: 6px; padding: 0; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: 1fr; margin-top: 16px; border-top: 1px solid var(--line); }
+    .metric { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline; }
+    .metric:last-child { border-bottom: 0; }
+    .metric b { font-size: 24px; line-height: 32px; white-space: nowrap; font-weight: 400; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .metric b.up { color: var(--pos); } .metric b.warn { color: var(--warn); }
+    .metric span { font-size: 12px; color: var(--text-2); }
+    .src-note { font-size: 12px; color: var(--text-2); margin: 12px 0 0; }
+    .two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+    .bars { display: grid; gap: 14px; }
+    .bar-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 12px; align-items: center; font-size: 13px; }
+    .bar { height: 10px; background: var(--today); border-radius: 0 5px 5px 0; min-width: 2px; }
+    .bar.g { background: var(--gain); } .bar.a { background: var(--accent); }
+    .bar-lab { grid-column: 2; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .key { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); margin-bottom: 12px; flex-wrap: wrap; }
+    .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .toolbar input[type=search], select { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 12px; font-size: 14px; max-width: 100%; }
+    .toolbar input[type=search] { width: 240px; }
+    .toolbar .count { margin-left: auto; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .tablewrap { overflow: auto; max-height: 520px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { height: 40px; padding: 0 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; background: var(--surface-2); font-weight: 700; font-size: 12px; color: var(--text-2); z-index: 1; }
+    th.n, td.n { text-align: right; }
+    tbody tr:hover td { background: var(--surface-2); }
+    .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tag.ok { background: var(--pos-soft); color: var(--pos); } .tag.warn { background: var(--warn-soft); color: var(--warn); } .tag.bad { background: var(--neg-soft); color: var(--neg); }
+    .state { padding: 24px 16px; text-align: center; color: var(--text-2); font-size: 13px; }
+    .verify ul { margin: 0; padding-left: 18px; } .verify li { margin-bottom: 6px; }
+    .verify a { color: var(--accent); text-underline-offset: 2px; }
+    .verify p { margin: 0 0 10px; color: var(--text-2); font-size: 13px; }
+
+    dialog { border: 1px solid var(--line); border-radius: var(--r-con); background: var(--surface); color: var(--text); max-width: 520px; padding: 24px; box-shadow: 0 2px 2px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .1); }
+    dialog::backdrop { background: rgba(1, 18, 40, .4); }
+    dialog dt { font-size: 12px; color: var(--text-2); margin-top: 12px; font-weight: 700; }
+    dialog dd { margin: 2px 0 0; }
+
+    @media (max-width: 1180px) { .two { grid-template-columns: minmax(0, 1fr); } .stage .wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 960px) {
+      .cust { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .cust .phone { margin: 0 auto; }
+      .team { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rule" "two" "seg" "queue" "verify"; }
+      #rule { position: static; }
+      .metrics { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+      .metric { grid-template-columns: 1fr; gap: 2px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      .stage .wrap { padding-top: 32px; padding-bottom: 32px; gap: 24px; }
+      .headline { font-size: 29px; line-height: 36px; }
+      .stat b { font-size: 29px; line-height: 36px; }
+      .story { padding: 16px; }
+      .phone { width: 100%; max-width: 360px; height: 680px; }
+      .topbar .actions { margin-left: 0; }
+      .topbar .sub { display: none; }
+      .flow-note { margin-left: 0; }
+      .flow-row { grid-template-columns: 1fr; gap: 8px; }
+      .flow li { min-width: 72px; }
+      .bar-row { grid-template-columns: 1fr; } .bar-lab { grid-column: 1; }
+      .toolbar input[type=search] { width: 100%; }
+    }
   </style>
   <script>
-    // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
-    // ./check.sh the same numbers come from data.json and nothing is tracked.
+    // Live site only (*.vercel.app): usage goes to PostHog. Locally and in ./check.sh nothing is tracked.
     const live = location.hostname.endsWith(".vercel.app");
-    // loadData() → {fetched_at, views: {name: rows}}. Data projects show fetched_at as "Data last updated".
-    window.loadData = () => (live ? fetch("/api/data").then((r) => (r.ok ? r.json() : Promise.reject())) : Promise.reject())
-      .catch(() => fetch("data.json").then((r) => r.json()));
-    // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
       const s = document.createElement("script");
@@ -40,44 +278,514 @@
       };
       document.head.append(s);
     }
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
   </script>
 </head>
 <body>
-  <header>
-    <h1>Where is my return: one pickup-to-refund tracker with a dated promise</h1>
-    <button class="btn" id="about">About</button>
-    <button class="btn btn-blue" id="g-start">Guide me</button>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 8"/></svg></span>
+      <h1>Where is my return</h1>
+      <span class="sub">Product prototype for noon, synthetic data</span>
+      <div class="actions">
+        <button class="btn btn-accent" id="g-start">Guide me</button>
+        <button class="btn" id="about">About</button>
+        <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="false" aria-label="Dark theme"><span class="knob"></span></button></span>
+      </div>
+    </div>
   </header>
-  <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
+
+  <section class="stage" aria-label="The finding">
+   <div class="wrap">
+    <div>
+      <p class="kicker">Returns and refunds</p>
+      <h2 class="headline">Give every noon return one dated promise, from pickup to refund</h2>
+      <p class="stat"><b id="h-num">835 → 249</b><span>contacts per 1,000 returns<small id="h-src">today vs with the tracker, synthetic sample, keep rates assumed</small></span></p>
+    </div>
+    <section class="story" aria-label="The problem and the fix">
+      <div class="flow-row">
+        <span class="flow-label">Today</span>
+        <ol class="flow">
+          <li>Return approved</li><li class="bad">Rider misses the pickup</li><li class="bad">Status only says "Approved"</li><li class="bad">Add up 3 policy clauses</li><li class="bad">"Contact us" opens blank</li>
+        </ol>
+      </div>
+      <div class="flow-row">
+        <span class="flow-label fix">Fix</span>
+        <ol class="flow">
+          <li>Return approved</li><li class="new">Pickup window and refund date</li><li>Missed pickup rebooks itself</li><li>Late date escalates itself</li><li class="good">Money by the date</li>
+        </ol>
+      </div>
+      <p class="flow-note">Dates set at the 90th percentile of past refunds, by country and payment method.</p>
     </section>
-  </main>
+   </div>
+  </section>
+
+  <div class="wrap">
+    <div class="switchbar">
+      <div class="viewswitch">
+        <span class="side side-c on" data-view="cust">Customer view</span>
+        <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the noon team view"><span class="knob"></span></button>
+        <span class="side side-t" data-view="team">noon team view</span>
+      </div>
+      <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Follow a return inside the phone.</span></p>
+    </div>
+
+    <main>
+      <section class="cust" id="cust" aria-label="Customer view">
+        <div class="scenario">
+          <div>
+            <span class="lbl" id="mode-lbl">App version</span>
+            <div class="seg" role="radiogroup" aria-labelledby="mode-lbl">
+              <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's app</label>
+              <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">With tracker</label>
+            </div>
+          </div>
+          <div>
+            <span class="lbl" id="ex-lbl">Return from the sample</span>
+            <div class="opts" id="opts" role="radiogroup" aria-labelledby="ex-lbl"></div>
+          </div>
+          <dl class="facts" id="facts"></dl>
+          <div class="howto" aria-live="polite"><b>How to try it</b><span id="howto-text">Loading the sample returns…</span></div>
+        </div>
+        <div class="phone" aria-label="Phone screen mock">
+          <div class="ph-status" aria-hidden="true"><span id="ph-clock">09:12</span><span>4G 71%</span></div>
+          <div class="ph-bar"><img class="app-logo" src="logo.png" alt="noon" width="57" height="26"><span class="ph-title" id="ph-title">Return</span><button class="linkbtn" id="restart">Start over</button></div>
+          <div class="screen" id="screen"></div>
+          <div class="ph-nav" aria-hidden="true"><span>Home</span><span>Categories</span><span class="on">Account</span><span>Cart</span></div>
+          <div id="sheet"></div>
+        </div>
+      </section>
+
+      <section class="team" id="team" aria-label="noon team view" hidden>
+        <div class="panel" id="rule">
+          <div class="panel-h"><h2>Promise rule</h2><span class="meta">Every number on this view recomputes</span></div>
+          <div class="panel-b">
+            <fieldset>
+              <legend>Promise the refund at this percentile of past refund times</legend>
+              <div class="seg" id="qseg"></div>
+            </fieldset>
+            <div class="metrics" id="metrics"></div>
+            <p class="src-note" id="src-note">Synthetic sample, not noon data.</p>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="panel">
+            <div class="panel-h"><h2>Why customers contact noon</h2><span class="meta">Per 1,000 returns in the test weeks</span></div>
+            <div class="panel-b">
+              <div class="key"><span><i style="background:var(--today)"></i>Today</span><span><i style="background:var(--gain)"></i>With the tracker</span></div>
+              <div class="bars" id="reasons"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h2>Bought again within 90 days</h2><span class="meta">By the worst thing on the return</span></div>
+            <div class="panel-b"><div class="bars" id="repeat"></div>
+              <p class="src-note">All 6,000 returns. Shows what a bad return costs; the tracker's effect on it is for the A/B test to measure.</p></div>
+          </div>
+        </div>
+
+        <div class="panel" id="segp">
+          <div class="panel-h"><h2>Promise by country and payment method</h2><span class="meta">Set on returns before <span id="split-d"></span>, tested on returns after</span></div>
+          <div class="tablewrap" style="max-height:none">
+            <table aria-label="Promise table">
+              <thead><tr><th>Country</th><th>Paid with</th><th class="n">Past refunds</th><th class="n">Promised days after pickup</th><th class="n">Test refunds</th><th class="n">On or before the date</th><th class="n">Escalated</th></tr></thead>
+              <tbody id="segbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" id="queuep">
+          <div class="panel-h"><h2>Escalation queue</h2><span class="meta">Refunds that passed their promised date, latest first. A person reaches out the day after.</span></div>
+          <div class="toolbar">
+            <label class="sr" for="q">Search return or city</label>
+            <input type="search" id="q" placeholder="Search return or city" autocomplete="off">
+            <label class="sr" for="fcountry">Country</label>
+            <select id="fcountry"><option value="">Both countries</option><option>UAE</option><option>KSA</option></select>
+            <span class="count" id="count" aria-live="polite"></span>
+          </div>
+          <div class="tablewrap">
+            <table aria-label="Escalation queue">
+              <thead><tr><th>Return</th><th>City</th><th>Category</th><th>Paid with</th><th>Picked up</th><th>Promised</th><th class="n">Days late</th></tr></thead>
+              <tbody id="queue"><tr><td colspan="7" class="state">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" id="verifyp">
+          <div class="panel-h"><h2>Check the numbers</h2><span class="meta">source</span></div>
+          <div class="panel-b verify">
+            <p>noon's returns data is not public, so the returns and contacts are simulated. These SQL queries count them.</p>
+            <ul>
+              <li><a href="https://github.com/Aditya2705gupta/noon-where-is-my-return-one-pickup-to-refund/blob/main/sql/queries.sql#L18-L26" target="_blank" rel="noopener">Contacts by reason SQL</a> (contacts per 1,000 returns today)</li>
+              <li><a href="https://github.com/Aditya2705gupta/noon-where-is-my-return-one-pickup-to-refund/blob/main/sql/queries.sql#L28-L40" target="_blank" rel="noopener">Promise table SQL</a> (refund days at P50 to P95)</li>
+              <li><a href="https://github.com/Aditya2705gupta/noon-where-is-my-return-one-pickup-to-refund/blob/main/sql/queries.sql#L42-L59" target="_blank" rel="noopener">P90 promise check SQL</a> (on time and escalated)</li>
+              <li><a href="https://github.com/Aditya2705gupta/noon-where-is-my-return-one-pickup-to-refund/blob/main/sql/queries.sql#L61-L77" target="_blank" rel="noopener">Repeat by experience SQL</a> (bought again within 90 days)</li>
+              <li><a href="https://github.com/Aditya2705gupta/noon-where-is-my-return-one-pickup-to-refund/blob/main/data/returns.csv" target="_blank" rel="noopener">returns.csv</a> (every return) and <a href="https://github.com/Aditya2705gupta/noon-where-is-my-return-one-pickup-to-refund/blob/main/data/contacts.csv" target="_blank" rel="noopener">contacts.csv</a> (every contact)</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Where is my return: one pickup-to-refund tracker with a dated promise</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:16px">Where is my return</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
+
   <script>
-    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v, dgt = 0) => v.toLocaleString("en-GB", { minimumFractionDigits: dgt, maximumFractionDigits: dgt });
+    const pct = (v, dgt = 1) => `${fmt(100 * v, dgt)}%`;
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    const D0 = (s) => new Date(s + "T00:00:00Z");
+    const addDays = (s, n) => new Date(D0(s).getTime() + n * 864e5).toISOString().slice(0, 10);
+    const day = (s) => D0(s).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    const diff = (a, b) => Math.round((D0(b) - D0(a)) / 864e5);
+    const money = (e, v) => `${e.currency} ${fmt(v)}`;
+    const payText = { card: "card", wallet: "noon wallet", instalments: "instalment plan" };
+    const slotText = (s) => s.replace("-", "–");
+
+    const intro = $("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      $("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    $("about").onclick = () => intro.showModal();
 
+    let D, ex, mode = "new", step = "start", pickup = null, q = 90;
+    const LABEL = { scheduled: ["Pickup booked", "blue"], no_show: ["Rider missed", "amber"], qc: ["At quality check", "blue"], refunded: ["Refunded", "green"], overdue: ["Overdue", "red"] };
+
+    // ---------- Customer view ----------
+    function tip(t) { $("howto-text").textContent = t; }
+    function itemCard() {
+      const c = el("div", "card"), it = el("div", "item"), th = el("div", "thumb");
+      th.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.7a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/></svg>';
+      const t = el("div"); t.append(el("div", "", ex.item), el("div", "muted", `${money(ex, ex.value)}, returned as defective`));
+      it.append(th, t); c.append(it); return c;
+    }
+    // Current pickup and promise, after any reschedule or no-show rebook.
+    function plan() {
+      const p = pickup || (ex.state === "no_show" ? { date: addDays(ex.scheduled, 1), slot: ex.slot } : { date: ex.state === "scheduled" ? ex.scheduled : ex.picked, slot: ex.slot });
+      return { ...p, promised: addDays(p.date, ex.offset) };
+    }
+
+    function trackerScreen(s) {
+      const p = plan(), lab = LABEL[ex.state];
+      $("ph-title").textContent = `Return ${ex.id}`;
+      const top = el("div", "card");
+      top.append(el("span", "pill " + lab[1], lab[0]));
+      if (ex.state === "scheduled" || ex.state === "no_show") {
+        top.append(el("div", "big", `Pickup ${day(p.date)}, ${slotText(p.slot)}`), el("div", "muted", `Rider collects from your address in ${ex.city}. Keep the item packed.`));
+      } else if (ex.state === "qc") {
+        top.append(el("div", "big", "At our warehouse, being checked"), el("div", "muted", `Arrived ${day(ex.at_fc)}. You don't need to do anything.`));
+      } else if (ex.state === "refunded") {
+        top.append(el("div", "big", `${money(ex, ex.value)} refunded`), el("div", "muted", `Credited to your ${payText[ex.pay]} on ${day(ex.credited)}, ${diff(ex.credited, p.promised)} days before the date we gave.`));
+      } else {
+        top.append(el("div", "big", "Your refund is late"), el("div", "muted", `We promised ${day(p.promised)}. A returns specialist has your case.`));
+      }
+      if (ex.state !== "refunded") {
+        const pr = el("div", "promise");
+        pr.append(el("span", "muted", ex.state === "overdue" ? "Promised" : "Refund"), el("b", "", `${money(ex, ex.value)} to your ${payText[ex.pay]} by ${day(p.promised)}`), el("span", "muted", `Reference ${ex.id}`));
+        top.append(pr);
+      }
+      s.append(top);
+
+      if (ex.state === "no_show") {
+        const n = el("div", "notice amber");
+        n.append(el("b", "", `Sorry, our rider missed your pickup on ${day(ex.scheduled)}.`),
+          document.createTextNode(`We rebooked the same slot for the next day and added ${money(ex, D.apology_credit)} to your noon wallet. Your refund date moved by one day.`));
+        s.append(n);
+      }
+      if (step === "moved") {
+        const n = el("div", "notice green");
+        n.append(el("b", "", "Pickup moved"), document.createTextNode(`Your refund date is now ${day(p.promised)}.`));
+        s.append(n);
+      }
+      if (ex.state === "overdue") {
+        const n = el("div", "notice red");
+        n.append(el("b", "", `Case opened for you on ${day(ex.as_of)}`), document.createTextNode("You'll hear from us within 24 hours. Talk to a person now if you'd rather."));
+        s.append(n);
+      }
+
+      const tl = el("div", "card"), ol = el("ol", "steps");
+      const asOf = ex.as_of, done = (d) => d && d <= asOf;
+      const st = [
+        ["Return approved", ex.requested, true],
+        ["Picked up", ex.state === "scheduled" || ex.state === "no_show" ? null : ex.picked, null],
+        ["At noon warehouse", ex.at_fc, null],
+        ["Quality check", ex.qc, null],
+        ["Money credited", ex.credited, null],
+      ];
+      let nowSet = false;
+      st.forEach(([name, d]) => {
+        const isDone = done(d), li = el("li", isDone ? "done" : "");
+        if (!isDone && !nowSet) { li.className = ex.state === "overdue" ? "late" : "now"; nowSet = true; }
+        li.append(el("b", "", name));
+        if (isDone) li.append(el("span", "", day(d)));
+        else if (name === "Picked up") li.append(el("span", "", `${day(p.date)}, ${slotText(p.slot)}`));
+        else if (name === "Money credited") li.append(el("span", "", ex.state === "overdue" ? `Late, promised ${day(p.promised)}` : `By ${day(p.promised)}`));
+        ol.append(li);
+      });
+      tl.append(el("div", "muted", "Progress"), ol);
+      tl.firstChild.style.marginBottom = "10px";
+      s.append(tl);
+
+      if (ex.state === "scheduled" || ex.state === "no_show") {
+        const b = el("button", "cta ghost resched" + (step === "start" ? " pulse" : ""), "Reschedule pickup");
+        b.onclick = () => { step = "resched"; track("step_done", { step: "reschedule_open" }); render(); };
+        s.append(b);
+      }
+      if (ex.state === "overdue") {
+        const b = el("button", "cta human" + (step === "start" ? " pulse" : ""), "Talk to a person");
+        b.onclick = () => { step = "human"; track("feature_used", { feature: "human_handover" }); render(); };
+        s.append(b);
+      }
+      const rows = el("div", "rows");
+      ["Order details", "Return policy", "Help centre"].forEach((a) => { const r = el("div"); r.append(el("span", "", a), el("span", "", "›")); r.firstChild.style.color = "inherit"; rows.append(r); });
+      s.append(rows);
+
+      if (step === "resched") {
+        const scrim = el("div", "scrim"), sh = el("div", "sheet");
+        sh.append(el("div", "grab"), el("h3", "", "Pick a new pickup slot"), el("div", "muted", "Your refund date moves with it."));
+        const base = ex.state === "no_show" ? addDays(ex.scheduled, 1) : ex.scheduled;
+        [[1, ex.slot], [2, "10:00-13:00"], [3, "16:00-19:00"]].forEach(([k, slot]) => {
+          const date = addDays(base, k);
+          const b = el("button", "slot" + (k === 1 ? " pulse" : ""));
+          b.append(el("b", "", `${day(date)}, ${slotText(slot)}`), el("span", "", `refund by ${day(addDays(date, ex.offset))}`));
+          b.onclick = () => { pickup = { date, slot }; step = "moved"; track("feature_used", { feature: "rescheduled" }); render(); };
+          sh.append(b);
+        });
+        const c = el("button", "txtbtn", "Keep current slot"); c.onclick = () => { step = "start"; render(); };
+        sh.append(c); scrim.append(sh); $("sheet").append(scrim);
+        tip("Pick any slot. The refund date on each one is the new promise, worked out from the same rule.");
+      } else if (step === "human") {
+        const scrim = el("div", "scrim"), sh = el("div", "sheet");
+        sh.append(el("div", "grab"), el("h3", "", "Connecting you to a returns specialist"), el("div", "muted", "They already see this, so you won't have to explain:"));
+        const dl = el("dl", "lines");
+        [["Return", `${ex.id}, ${ex.item}, ${money(ex, ex.value)}`], ["Picked up", day(ex.picked)], ["At warehouse", day(ex.at_fc)],
+          ["Quality check", `Passed ${day(ex.qc)}`], ["Promised", day(plan().promised)], ["Late by", `${diff(plan().promised, ex.as_of)} day`], ["Case", `Opened automatically ${day(ex.as_of)}`]]
+          .forEach(([k, v]) => dl.append(el("dt", "", k), el("dd", "", v)));
+        const c = el("button", "txtbtn", "Close"); c.onclick = () => { step = "start"; render(); };
+        sh.append(dl, c); scrim.append(sh); $("sheet").append(scrim);
+        tip('The specialist starts with the full history. Now tap "Today\'s app" to see the same return as it works today.');
+      } else if (step === "moved") tip('The promise moved with the pickup. Now open the "Overdue" return to see what happens when a date slips.');
+      else if (ex.state === "overdue") tip('This refund slipped past its date. The case opened by itself. Tap "Talk to a person".');
+      else if (ex.state === "scheduled" || ex.state === "no_show") tip('One screen: pickup window, refund amount and date, reference. Tap "Reschedule pickup" in the phone.');
+      else tip('Each return shows its own dates from the sample. Try the "Overdue" return, or switch to "Today\'s app".');
+    }
+
+    function todayScreen(s) {
+      $("ph-title").textContent = "Return details";
+      const c = el("div", "card");
+      c.append(el("span", "pill green", "Approved"), el("div", "big", "Your return request has been approved"), el("div", "muted", `Return ${ex.id}`));
+      s.append(itemCard(), c);
+      const t = el("button", "cta ghost track" + (step === "start" ? " pulse" : ""), "Track refund");
+      t.onclick = () => { step = "track"; track("step_done", { step: "today_track" }); render(); };
+      s.append(t);
+      if (step === "start") { tip('This is what the customer can see today: a status that says "Approved". Tap "Track refund".'); return; }
+      const f = el("div", "card policy");
+      f.append(el("b", "", "How can I stay updated on my refund status?"),
+        el("p", "", 'Refund status: Approved. If it hasn\'t changed after the processing time for your payment method, contact us. If it is Approved and the money hasn\'t arrived, contact your bank.'),
+        el("p", "", "Return Policy: up to one week to reach us, up to 2 business days to process, then 5 to 7 business days to credit your card."));
+      f.querySelectorAll("p").forEach((p) => (p.style.margin = "6px 0 0"));
+      s.append(f);
+      const cu = el("button", "cta contact" + (step === "track" ? " pulse" : ""), "Contact us");
+      cu.onclick = () => { step = "blank"; track("step_done", { step: "today_contact" }); render(); };
+      s.append(cu);
+      if (step === "track") tip(`No date: the customer adds up three clauses themselves. Here that's up to ${7 + 2 + 7} days or more, with no way to tell "late" from "normal". Tap "Contact us".`);
+      if (step === "blank") {
+        const b = el("div", "blank"), x = el("button"); x.setAttribute("aria-label", "Close");
+        x.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        x.onclick = () => { step = "track"; render(); };
+        b.append(x); $("sheet").append(b);
+        tip("Dead end: in the phone walk-through this panel stayed blank. Now flip the switch above to the noon team view.");
+      }
+    }
+
+    function render() {
+      const s = $("screen"); s.innerHTML = ""; $("sheet").innerHTML = ""; s.scrollTop = 0;
+      if (!ex) return;
+      $("ph-clock").textContent = "09:12";
+      mode === "today" ? todayScreen(s) : trackerScreen(s);
+    }
+
+    function showExample(i) {
+      ex = D.examples[i]; step = "start"; pickup = null;
+      $("facts").innerHTML = "";
+      [["Return", `${ex.id}, ${ex.item}`], ["Customer in", `${ex.city}, ${ex.country}`], ["Paid with", payText[ex.pay]],
+        ["Phone shows", `${day(ex.as_of)}, 09:12`], ["Promise", `Pickup + ${ex.offset} days (P90 for ${ex.country}, ${payText[ex.pay]})`]]
+        .forEach(([k, v]) => $("facts").append(el("dt", "", k), el("dd", "", v)));
+      render();
+    }
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => {
+      mode = r.value; step = "start"; pickup = null; track("step_done", { step: `mode_${mode}` }); render();
+    }));
+    $("restart").onclick = () => { step = "start"; pickup = null; render(); };
+
+    // ---------- View and theme switches ----------
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Change the promise percentile, search the queue." : "Follow a return inside the phone.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---------- Team view: same rule as evaluate() in tracker.py ----------
+    // cell: [id, country, city, category, pay, picked, refund_days (-1 = refused at QC), c_no_show, c_refund, c_qc, c_other]
+    const off = (c) => D.promiseIdx[`${c[1]}|${c[4]}`][`p${q}`];
+    function evalCell(c) {
+      const o = off(c), refunded = c[6] >= 0, onTime = refunded && c[6] <= o, K = D.keep;
+      return { o, refunded, onTime, slipped: refunded && !onTime, late: refunded ? c[6] - o : 0,
+        today: c[7] + c[8] + c[9] + c[10],
+        parts: [K.pickup_no_show * c[7], c[8] * (onTime ? K.refund_on_time : K.refund_late), K.qc_rejected * c[9], K.other * c[10]] };
+    }
+    const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const T = { q: "", country: "" };
+
+    function recompute() {
+      const ev = D.cells.map((c) => [c, evalCell(c)]), n = ev.length;
+      const refunded = ev.filter(([, e]) => e.refunded), onTime = refunded.filter(([, e]) => e.onTime).length;
+      const today = ev.reduce((a, [, e]) => a + e.today, 0), withT = ev.reduce((a, [, e]) => a + e.parts.reduce((x, y) => x + y, 0), 0);
+      const medP = median(refunded.map(([, e]) => e.o)), medA = median(refunded.map(([c]) => c[6]));
+      const m = [
+        [pct(onTime / refunded.length), `of ${fmt(refunded.length)} refunds land on or before the date`, "up"],
+        [`${fmt(medP)} days`, `median promised wait after pickup (actual median ${fmt(medA)})`, medP - medA > 3 ? "warn" : ""],
+        [fmt(1000 * withT / n), `contacts per 1,000 returns with the tracker, from ${fmt(1000 * today / n)} today`, "up"],
+        [fmt(refunded.length - onTime), "refunds escalated automatically", ""],
+      ];
+      $("metrics").innerHTML = "";
+      m.forEach(([v, k, c]) => { const d = el("div", "metric"); d.append(el("b", c, v), el("span", "", k)); $("metrics").append(d); });
+
+      // Contacts by reason: today vs with the tracker
+      const names = [["Rider missed the pickup", 7, 0], ["Where is my refund", 8, 1], ["Refused at quality check", 9, 2], ["Other", 10, 3]];
+      const rows = names.map(([lab, ci, pi]) => [lab, 1000 * ev.reduce((a, [c]) => a + c[ci], 0) / n, 1000 * ev.reduce((a, [, e]) => a + e.parts[pi], 0) / n]);
+      const max = Math.max(...rows.map((r) => r[1]));
+      $("reasons").innerHTML = "";
+      rows.forEach(([lab, t, w]) => {
+        const r = el("div", "bar-row"), bars = el("div");
+        const b1 = el("div", "bar"), b2 = el("div", "bar g");
+        b1.style.width = `${100 * t / max}%`; b2.style.width = `${100 * w / max}%`; b2.style.marginTop = "3px";
+        bars.setAttribute("role", "img"); bars.setAttribute("aria-label", `${lab}: ${fmt(t)} today, ${fmt(w)} with the tracker`);
+        bars.append(b1, b2);
+        r.append(el("span", "", lab), bars, el("div", "bar-lab", `${fmt(t)} today, ${fmt(w)} with the tracker`));
+        $("reasons").append(r);
+      });
+
+      // Promise table
+      $("segbody").innerHTML = "";
+      D.promise.forEach((p) => {
+        const mine = ev.filter(([c, e]) => c[1] === p.country && c[4] === p.payment_method && e.refunded);
+        const ok = mine.filter(([, e]) => e.onTime).length, tr = el("tr");
+        tr.append(el("td", "", p.country), el("td", "", payText[p.payment_method]), el("td", "n", fmt(p.n)), el("td", "n", p[`p${q}`]),
+          el("td", "n", fmt(mine.length)), el("td", "n", pct(ok / mine.length)), el("td", "n", fmt(mine.length - ok)));
+        $("segbody").append(tr);
+      });
+      D.ev = ev;
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const s = T.q.trim().toLowerCase();
+      const rows = D.ev.filter(([c, e]) => e.slipped && (!T.country || c[1] === T.country) && (!s || `${c[0]} ${c[2]}`.toLowerCase().includes(s)))
+        .sort((a, b) => b[1].late - a[1].late || (a[0][0] < b[0][0] ? -1 : 1));
+      const shown = rows.slice(0, 100);
+      $("count").textContent = rows.length > 100 ? `Showing 100 of ${fmt(rows.length)} escalated` : `${fmt(rows.length)} escalated`;
+      const body = $("queue"); body.innerHTML = "";
+      if (!rows.length) {
+        const tr = el("tr"), td = el("td", "state"); td.colSpan = 7;
+        td.append(el("div", "", "No escalated refunds match. Clear the search or pick both countries."));
+        tr.append(td); body.append(tr); return;
+      }
+      shown.forEach(([c, e]) => {
+        const tr = el("tr"), tg = el("td", "n"), lvl = e.late >= 4 ? "bad" : "warn";
+        tg.append(el("span", "tag " + lvl, `${e.late} day${e.late > 1 ? "s" : ""}`));
+        tr.append(el("td", "num", c[0]), el("td", "", c[2]), el("td", "", c[3]), el("td", "", payText[c[4]]), el("td", "", day(c[5])), el("td", "", day(addDays(c[5], e.o))), tg);
+        body.append(tr);
+      });
+    }
+
+    function renderRepeat() {
+      const max = Math.max(...D.repeat.map((r) => r.repeat_rate));
+      $("repeat").innerHTML = "";
+      D.repeat.forEach((r, i) => {
+        const row = el("div", "bar-row"), b = el("div", "bar" + (i === 0 ? " a" : ""));
+        b.style.width = `${100 * r.repeat_rate / max}%`;
+        b.setAttribute("role", "img"); b.setAttribute("aria-label", `${r.exp}: ${pct(r.repeat_rate)}`);
+        row.append(el("span", "", r.exp), b, el("div", "bar-lab", `${pct(r.repeat_rate)} of ${fmt(r.returns)} returns`));
+        $("repeat").append(row);
+      });
+    }
+
+    function fail() {
+      tip("Couldn't load the sample returns. Reload the page to try again.");
+      $("queue").innerHTML = '<tr><td colspan="7" class="state">Couldn\'t load the sample data. Reload the page to try again.</td></tr>';
+    }
+    fetch("tracker.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
+      D = d;
+      D.promiseIdx = Object.fromEntries(D.promise.map((p) => [`${p.country}|${p.payment_method}`, p]));
+      const S = d.summary;
+      $("h-num").textContent = `${fmt(S.contacts_today)} → ${fmt(S.contacts_tracker)}`;
+      $("split-d").textContent = day(d.split);
+      $("src-note").textContent = `Synthetic sample, not noon data: ${fmt(S.returns)} returns in UAE and Saudi Arabia, June to August 2026. The promise is set on the first ${fmt(S.past)} and tested on the last ${fmt(S.test)}. Stage times follow noon's Return Policy; how many contacts the tracker answers is my assumption.`;
+      // Return picker
+      D.examples.forEach((e, i) => {
+        const id = `ex-${e.state}`, inp = el("input"); inp.type = "radio"; inp.name = "ex"; inp.id = id; inp.value = i; inp.checked = i === 0;
+        const lab = el("label"); lab.htmlFor = id; lab.append(el("i"), el("span", "", LABEL[e.state][0]), el("small", "", e.item));
+        inp.onchange = () => { showExample(i); track("step_done", { step: `return_${e.state}` }); };
+        $("opts").append(inp, lab);
+      });
+      showExample(0);
+      // Percentile picker
+      d.qs.forEach((v) => {
+        const inp = el("input"); inp.type = "radio"; inp.name = "q"; inp.id = `q${v}`; inp.value = v; inp.checked = v === d.default_q;
+        const lab = el("label", "", `P${v}`); lab.htmlFor = inp.id;
+        inp.onchange = () => { q = v; track("step_done", { step: "promise_changed", q: v }); recompute(); };
+        $("qseg").append(inp, lab);
+      });
+      $("q").oninput = () => { T.q = $("q").value; renderQueue(); };
+      $("fcountry").onchange = () => { T.country = $("fcountry").value; renderQueue(); };
+      renderRepeat(); recompute();
+    }).catch(fail);
   </script>
   <script src="guide.js"></script>
   <script>
-    // Step-by-step guide ("Prototype page layout" item 8 in build_project.md): one step per tap of the main
-    // journey, then the view switch and "Check the numbers". See the top of guide.js for the step format.
+    // Step-by-step guide ("Prototype page layout" item 8): rings the next thing to tap.
     Guide.init({
-      reset: () => {},
-      steps: [],
+      reset: () => {
+        showView("cust"); $("m-new").checked = true; mode = "new";
+        const first = document.querySelector("input[name=ex]"); if (first) { first.checked = true; showExample(0); }
+        const p = $("q90"); if (p) { p.checked = true; q = 90; recompute(); }
+      },
+      steps: [
+        { el: "#screen .resched", text: "Tap \"Reschedule pickup\" in the phone", why: "One screen holds the pickup window, the refund amount, its date and the reference.", done: () => ["resched", "moved"].includes(step) },
+        { el: "#sheet .slot", text: "Pick a new slot", why: "The refund date moves with the pickup, so the promise stays honest.", done: () => step === "moved" },
+        { el: "label[for=ex-no_show]", text: "Open the \"Rider missed\" return", why: "A missed pickup rebooks itself and adds an apology credit.", done: () => ex && ex.state === "no_show" },
+        { el: "label[for=ex-overdue]", text: "Now open the \"Overdue\" return", why: "This refund slipped past its date, so a case opened by itself.", done: () => ex && ex.state === "overdue" },
+        { el: "#screen .human", text: "Tap \"Talk to a person\"", why: "The specialist gets the full history, so the customer doesn't repeat it.", done: () => step === "human" },
+        { el: "label[for=m-today]", text: "Tap \"Today's app\" to compare", why: "The same return as the app shows it today.", done: () => mode === "today" },
+        { el: "#screen .track", text: "Tap \"Track refund\"", why: "Today the customer gets a status and three clauses to add up.", done: () => mode === "today" && step !== "start" },
+        { el: "#screen .contact", text: "Tap \"Contact us\"", why: "In the walk-through this panel stayed blank.", done: () => step === "blank" },
+        { el: "#viewtoggle", text: "Flip this switch to the noon team view", why: "The promise rule, what it costs in waiting days, and the escalation queue.", done: () => !$("team").hidden },
+        { el: "label[for=q75]", text: "Tap \"P75\"", why: "A tighter date: shorter promised waits, but more refunds slip and escalate.", done: () => q !== 90 },
+        { el: ".verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>

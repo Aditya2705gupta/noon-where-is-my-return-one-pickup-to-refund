@@ -1,0 +1,27 @@
+{
+  "track": "product",
+  "teardown": "phone",
+  "dataSource": {
+    "kind": "synthetic",
+    "urls": [],
+    "why": "noon publishes no returns or contact data. 6,000 return journeys are simulated with stage times from noon's own Return Policy and pain points from public reviews; every rate is labelled as an assumption."
+  },
+  "title": "Tell noon customers when their refund will land, and fix it before they ask",
+  "summary": "A noon refund has no date: the app says Approved and the policy leaves the customer to add up three clauses. I built a one-screen return tracker with a pickup window, a dated refund promise set at P90 of past refunds, self-rebooking for missed pickups and auto-escalation when a date slips. In a 6,000-return synthetic sample, 91.5% of refunds land by the date and contacts fall from 835 to 249 per 1,000 returns, under stated assumptions.",
+  "pitch": "noon's refund has no date, so returns are the loudest complaint. I prototyped a tracker with one dated promise and auto-escalation; in a synthetic sample it cuts return contacts from 835 to 249 per 1,000.",
+  "headlineMetric": "Return contacts per 1,000 returns: 835 → 249 (synthetic sample, assumed keep rates)",
+  "skills": [
+    "SQL",
+    "Python",
+    "Product thinking",
+    "A/B test design",
+    "Customer empathy",
+    "Prototyping"
+  ],
+  "intro": {
+    "problem": "After a return is approved, noon gives no refund date, only a status and three policy clauses to add up.",
+    "evidence": "Trustpilot reviews from Nov 2026 describe collection no-shows and refused returns, and the phone walk-through found the help button opens a blank panel.",
+    "solution": "One return screen with the pickup window, the refund amount and its date, self-rebooking for missed pickups, and a person brought in when a date slips.",
+    "tryFirst": "Tap \"Reschedule pickup\" in the phone and watch the refund date move."
+  }
+}

@@ -7,37 +7,203 @@
     /* Product deck: 16:9 landscape slides, one point per slide. check.sh prints it to report/report.pdf. */
     @page { size: 13.333in 7.5in; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; }
+    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1d1f22; }
     section { width: 13.333in; height: 7.5in; padding: 0.7in 0.8in; page-break-after: always; overflow: hidden;
               display: flex; flex-direction: column; gap: 0.25in; }
     section:last-child { page-break-after: auto; }
     h1 { font-size: 40px; margin: 0; line-height: 1.15; }
-    h2 { font-size: 30px; margin: 0; line-height: 1.2; }   /* the slide's point, as a full sentence */
-    .sub { color: #65676b; font-size: 18px; }
+    h2 { font-size: 30px; margin: 0; line-height: 1.2; }
+    .sub { color: #5b5f66; font-size: 18px; margin: 0; }
     .cols { display: flex; gap: 0.5in; flex: 1; min-height: 0; }
     .cols > * { flex: 1; min-width: 0; }
-    img { max-width: 100%; max-height: 4.6in; object-fit: contain; border: 1px solid #e4e6eb; border-radius: 8px; }
-    blockquote { margin: 0; padding-left: 16px; border-left: 3px solid #0866ff; color: #444; }
-    table { border-collapse: collapse; font-size: 17px; }
-    th, td { border-bottom: 1px solid #e4e6eb; padding: 6px 12px; text-align: left; }
-    footer { margin-top: auto; font-size: 13px; color: #65676b; }
+    .shots { display: flex; gap: 0.3in; flex: 1; min-height: 0; }
+    .shots figure { margin: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+    .shots img { height: 3.6in; width: 100%; object-fit: cover; object-position: top; border: 1px solid #dcdcd8; border-radius: 8px; }
+    .shots figcaption { font-size: 15px; color: #33363b; }
+    img.proto { width: 100%; height: 4.7in; object-fit: cover; object-position: top; border: 1px solid #dcdcd8; border-radius: 8px; }
+    blockquote { margin: 0 0 22px; padding-left: 16px; border-left: 3px solid #3866df; color: #333; font-size: 23px; }
+    blockquote cite { display: block; font-size: 15px; color: #5b5f66; font-style: normal; margin-top: 6px; }
+    table { border-collapse: collapse; font-size: 18px; }
+    th, td { border-bottom: 1px solid #dcdcd8; padding: 7px 14px; text-align: left; vertical-align: top; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.pick td { background: #eef2fc; font-weight: 700; }
+    footer { margin-top: auto; font-size: 13px; color: #5b5f66; }
+    .big { font-size: 64px; font-weight: 700; line-height: 1; margin: 0 0 8px; }
+    .bars { display: grid; grid-template-columns: 2.6in 1fr 2.4in; gap: 12px 14px; align-items: center; font-size: 19px; }
+    .bars .b { height: 26px; background: #8c939c; border-radius: 0 4px 4px 0; }
+    .bars .b.hot { background: #3866df; }
+    .bars .b.ok { background: #1e7a3d; }
+    .bars .v { font-variant-numeric: tabular-nums; }
+    ol.why { margin: 0; padding-left: 26px; } ol.why li { margin-bottom: 14px; }
+    ol.why small { display: block; color: #5b5f66; font-size: 15px; }
+    .mock { border: 1px solid #dcdcd8; border-radius: 18px; padding: 20px; font-size: 17px; }
+    .mock h3 { margin: 0 0 8px; font-size: 21px; }
+    .mock .e { background: #fbe9e9; color: #a32020; padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+    .mock .g { background: #e5f3ea; color: #1e5a33; padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+    .mock ol { margin: 8px 0 0; padding-left: 22px; } .mock li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
-  <!-- 10–12 slides. Headline = the point. Few words, one real screen or one chart per slide. -->
   <section>
-    <h1>Where is my return: one pickup-to-refund tracker with a dated promise</h1>
-    <p class="sub">An independent product case study on Noon by Aditya Gupta, NSUT.</p>
-    <footer>Not affiliated with or endorsed by Noon.</footer>
+    <h1>Tell noon customers when their refund will land, and fix it before they ask</h1>
+    <p class="sub">One return screen: the pickup window, the refund amount and a date, self-rebooking when the rider misses, and a
+      person brought in when the date slips.<br>An independent product case study on noon by Aditya Gupta, B.Tech, NSUT.</p>
+    <footer>Not affiliated with or endorsed by noon. Sizing uses 6,000 synthetic returns, not noon data. Screens are from a logged-out
+      phone walk-through of the noon Android app on 26 Dec 2026.</footer>
   </section>
-  <section><h2>REPLACE: the problem, in one sentence</h2></section>
-  <section><h2>REPLACE: who feels it</h2><!-- 2–3 real review quotes from RESEARCH.md, with sources --></section>
-  <section><h2>REPLACE: where it happens in the journey</h2><!-- real screens from report/screens/ --></section>
-  <section><h2>REPLACE: the root cause</h2><!-- the why chain, with evidence --></section>
-  <section><h2>REPLACE: the fix</h2><!-- one feature to add, change or remove; before and after --></section>
-  <section><h2>REPLACE: try the prototype</h2><!-- screenshot + live link --></section>
-  <section><h2>REPLACE: how we know it worked</h2><!-- success metric, guardrail, A/B plan, sizing from the code --></section>
-  <section><h2>REPLACE: risks and trade-offs</h2></section>
-  <section><h2>REPLACE: what I'd do next</h2><!-- and how I used AI, and how I checked it --></section>
+
+  <section>
+    <h2>noon promises delivery to the minute, but after a return the customer gets no date at all</h2>
+    <div class="cols">
+      <div><p class="big">"1 hr 22 mins"</p><p>The product page promises delivery to the minute, or to a date ("Get it by 28 Dec").</p></div>
+      <div><p class="big">No date</p><p>For the refund, the Return Policy gives three clauses to add up: up to a week to reach noon, up to
+        2 business days to process, 5 to 7 business days to credit a card.</p></div>
+    </div>
+    <p class="sub">Returns and refunds are a repeated complaint theme in recent reviews, next to weak support. In the UAE, noon holds an
+      estimated 11% of retail e-commerce against Amazon's 24%, so trust after the sale matters.</p>
+    <footer>Screens 30 and 20 (research/teardown.md). Review themes: Chrome-Stats and Trustpilot, Nov to Dec 2026. Share: Euromonitor
+      estimate via Digital Marketing Observer, Nov 2026. All via RESEARCH.md.</footer>
+  </section>
+
+  <section>
+    <h2>The customer has already paid and handed the item back; what hurts is not knowing</h2>
+    <div>
+      <blockquote>"I am now left with a defective product, an endless return process and an entire day of my life wasted waiting for a
+        collection that apparently never even happened"<cite>Trustpilot, 29 Nov 2026 (uk.trustpilot.com/review/noon.com)</cite></blockquote>
+      <blockquote>"Please avoid buying phone through NOON… wasn't genuine product when i placed request to return Noon rejected the
+        request"<cite>Trustpilot, 30 Nov 2026</cite></blockquote>
+      <blockquote>The camera had "already been activated one month prior… Noon unjustly refused" the return<cite>Trustpilot, 23 Nov 2026</cite></blockquote>
+    </div>
+    <footer>Reviewer names left out. Trustpilot skews to complaints, so these show themes, not rates. Via RESEARCH.md.</footer>
+  </section>
+
+  <section>
+    <h2>Every screen about the refund sends the customer to do the sums, or to a dead end</h2>
+    <div class="shots">
+      <figure><img src="screens/20_returns_policy_timeline.png" alt="Return Policy paragraph with three refund timing clauses"><figcaption>Policy: three time
+        clauses in one paragraph. No date.</figcaption></figure>
+      <figure><img src="screens/19_returns_refund_status_faq.png" alt="FAQ about refund status"><figcaption>Refund status is only
+        Approved or Declined. If nothing changes, "contact us" or your bank.</figcaption></figure>
+      <figure><img src="screens/31_pdp_returns_badge.png" alt="Product page returns badge"><figcaption>Product page: "within 14 days".
+        The policy says 15.</figcaption></figure>
+      <figure><img src="screens/25_help_chat_blank.png" alt="Blank contact panel"><figcaption>The help article's "+" contact button
+        opened a blank panel for 8+ seconds.</figcaption></figure>
+    </div>
+    <footer>noon Android app V5.261222.25220, logged out, UAE store, 26 Dec 2026. Logged out, so the order-level return screen could not
+      be captured. Full walk in research/teardown.md.</footer>
+  </section>
+
+  <section>
+    <h2>Root cause: the return flow reports status, but never makes a promise anyone owns</h2>
+    <ol class="why">
+      <li>Customers contact noon about returns they have already handed over.<small>In the sample, 51.6% of returns lead to at least one
+        contact.</small></li>
+      <li>Why? They can't tell "late" from "normal".<small>The status says Approved for days; the policy's clauses add up to two weeks or
+        more (screens 19, 20).</small></li>
+      <li>Why? No screen turns the stages into one date.<small>Pickup, warehouse, quality check and the bank credit are separate steps,
+        each with its own range.</small></li>
+      <li>Why? Nobody is told when a return falls behind.<small>The customer finds out first, and the help path ends in a blank panel
+        (screen 25).</small></li>
+      <li>So the fix is one dated promise, set from past returns, with an owner when it slips.<small>noon already has the stage dates;
+        this is a rule and a screen, not new logistics.</small></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Three in four return contacts are one question: where is my refund?</h2>
+    <div class="bars">
+      <div>Where is my refund</div><div class="b hot" style="width:100%"></div><div class="v">647 per 1,000 returns</div>
+      <div>Rider missed the pickup</div><div class="b" style="width:13.4%"></div><div class="v">87</div>
+      <div>Refused at quality check</div><div class="b" style="width:9.9%"></div><div class="v">64</div>
+      <div>Other</div><div class="b" style="width:5.7%"></div><div class="v">37</div>
+    </div>
+    <p class="sub">835 contacts per 1,000 returns in the test weeks. Saudi returns draw more (1,052 per 1,000 across all weeks) than UAE
+      ones (699), because transit is longer and nothing tells the customer.</p>
+    <footer>Synthetic: 6,000 returns, Jun to Aug 2026; test weeks are the last 2,976. Customers with no date ask once their patience
+      (8 to 14 days, my assumption) runs out. Queries contacts_by_reason and returns_by_country in sql/queries.sql.</footer>
+  </section>
+
+  <section>
+    <h2>The fix: one screen per return with a window, an amount, a date and a reference</h2>
+    <div class="cols">
+      <div class="mock"><p class="sub">Today</p><h3>Your return request has been approved</h3>
+        <p class="e">"If your status hasn't changed after the processing time for your payment method, contact us."</p>
+        <p>Track refund shows the policy text. Contact us opens a blank panel.</p></div>
+      <div class="mock"><p class="sub">With the tracker</p><h3>Pickup Sun 26 Jul, 10:00–13:00</h3>
+        <div><b>AED 376 to your card by Sun 9 Aug.</b> Reference R-10002.</div>
+        <ol><li>Reschedule: the refund date moves with the pickup.</li>
+          <li>Rider misses: rebooked next day, AED 10 apology credit, date moves one day.</li>
+          <li>Date slips: a case opens itself; "Talk to a person" hands over the full history.</li></ol>
+        <p class="g">The date is the 90th percentile of past refunds for that country and payment method.</p></div>
+    </div>
+    <footer>R-10002 is a real return from the synthetic sample: UAE, card, wireless headphones. UAE card refunds took 14 days or less
+      after pickup in 90% of past returns (tracker.py, promise_table in SQL).</footer>
+  </section>
+
+  <section>
+    <h2>The prototype: today's return screen vs the tracker, and a team view that sets the promise</h2>
+    <img class="proto" src="screens/prototype.png" alt="Prototype at desktop width: flowchart and the tracker inside a phone mock">
+    <footer>Live link in the README. Try: "Reschedule pickup", then the "Overdue" return and "Talk to a person"; switch to "Today's
+      app"; in the team view, change the promise percentile.</footer>
+  </section>
+
+  <section>
+    <h2>At a P90 promise, 91.5% of refunds land by the date and contacts fall from 835 to 249 per 1,000</h2>
+    <table>
+      <tr><th>Promise at</th><th class="n">Median promised wait</th><th class="n">Refunds by the date</th><th class="n">Escalated</th><th class="n">Contacts per 1,000</th></tr>
+      <tr><td>P50</td><td class="n">11 days</td><td class="n">54.6%</td><td class="n">1,279</td><td class="n">388</td></tr>
+      <tr><td>P75</td><td class="n">13 days</td><td class="n">79.4%</td><td class="n">579</td><td class="n">305</td></tr>
+      <tr class="pick"><td>P90 (first version)</td><td class="n">14 days</td><td class="n">91.5%</td><td class="n">240</td><td class="n">249</td></tr>
+      <tr><td>P95</td><td class="n">17 days</td><td class="n">95.8%</td><td class="n">118</td><td class="n">220</td></tr>
+    </table>
+    <p class="sub">Promise set on the first 3,024 returns, tested on the next 2,976 (actual median 11 days). P90 adds 3 days to the
+      median wait but keeps the escalation queue small enough for people to work.</p>
+    <footer>Contacts with the tracker are an estimate: share of today's contacts I assume still happen, by reason: 10% while the date holds,
+      50% after it slips, 35% for missed pickups, 80% for refusals. tracker.py; the team view recomputes every column.</footer>
+  </section>
+
+  <section>
+    <h2>Success is fewer returns that need a contact; the date must stay honest</h2>
+    <table>
+      <tr><th>Success metric</th><td>Return contacts per 1,000 returns; for the test, the share of returns with at least one contact</td></tr>
+      <tr><th>Second metric</th><td>Bought again within 90 days. In the sample: 59.7% after a smooth return, 48.6% after chasing the
+        refund (all assumed, so the A/B must measure it)</td></tr>
+      <tr><th>Guardrails</th><td>Refunds by the promised date stay at 90% or more; escalations per agent per day; median promised wait</td></tr>
+      <tr><th>A/B test</th><td>Randomise by customer: tracker vs today's return screen, same ops behind both</td></tr>
+      <tr><th>Size and length</th><td>1,569 returns per arm to see 51.6% → 46.6%; run at least 2 full weeks to cover weekday and weekend pickups</td></tr>
+      <tr><th>Decision</th><td>Ship if returns needing a contact drop 5+ points and on-time stays at 90%+; read Saudi and UAE separately</td></tr>
+    </table>
+    <footer>Sample size: two proportions, alpha 0.05, power 0.8 (tracker.py). Query repeat_by_experience in sql/queries.sql.</footer>
+  </section>
+
+  <section>
+    <h2>The trade-off: a later date the customer can trust beats an early date that slips</h2>
+    <table>
+      <tr><th>Risk</th><th>What I'd do</th></tr>
+      <tr><td>A conservative date looks slow next to Amazon</td><td>Show "by" the date, and tell customers when the money lands early; P90 is
+        3 days over the median, not 7</td></tr>
+      <tr><td>Dates slip when a warehouse backs up</td><td>Re-set the percentile weekly from the last 6 weeks; the escalation queue shows the
+        backlog the day it starts</td></tr>
+      <tr><td>Auto-escalation floods the team</td><td>240 escalations in 6 weeks of sample returns at P90 vs 1,279 at P50; staff for the P90 queue</td></tr>
+      <tr><td>Quality-check refusals still anger customers</td><td>Out of scope here; next, show the electronics "sealed box" rule on the product
+        page, where today it says "unused"</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Next: rebuild the promise table on real returns, then test the screen in one country</h2>
+    <div class="cols">
+      <div><p><b>Next</b></p><ol class="why">
+        <li>Load real stage dates into returns and rerun the six queries.</li>
+        <li>Shadow mode: compute dates without showing them; check P90 holds per segment.</li>
+        <li>A/B in the UAE, card refunds first, then Saudi.</li>
+        <li>Later: a guided explainer built only from the return record, for the handover.</li></ol></div>
+      <div><p><b>How I used AI</b></p><p>Claude drafted the data generator, SQL, tracker code, prototype and this deck from RESEARCH.md
+        and the phone walk-through. I checked that SQL and pandas give the same promise table and escalation count (a test), and wrote
+        three hand-made scenarios. One correction: the first draft counted no-show contacts from a column that shares its name with
+        the no-show flag in returns.csv. I caught it before the first run, renamed the counts and added the agreement test.</p></div>
+    </div>
+    <footer>The same tracker fits any marketplace that returns through couriers and banks: only the stage names, the segments and the copy change.</footer>
+  </section>
 </body>
 </html>
