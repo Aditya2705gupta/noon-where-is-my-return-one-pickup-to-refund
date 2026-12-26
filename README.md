@@ -3,7 +3,7 @@
 An independent project on **noon**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by noon.
 
-**Live prototype:** {{LIVE_URL}}  ·  **Deck:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://noon-where-is-my-return-one-pickup.vercel.app  ·  **Deck:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data: 6,000 return journeys in the UAE and Saudi Arabia, June to August 2026, generated to a fixed
 > seed. Stage times follow noon's own Return Policy; every rate is my assumption. Findings are illustrative, not
